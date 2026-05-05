@@ -1,0 +1,386 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Lato:wght@300;400&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #app {
+    min-height: 100vh;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    background: #0a0008;
+    font-family: 'Lato', sans-serif;
+  }
+
+  #roseCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Background image layer */
+  #bgImage {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    z-index: 0;
+  }
+
+  #bgImage.visible { opacity: 0.22; }
+
+  .screen {
+    position: relative;
+    z-index: 10;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  /* Password Screen */
+  #passwordScreen .box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,180,180,0.25);
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    max-width: 360px;
+    width: 100%;
+    text-align: center;
+    backdrop-filter: blur(12px);
+  }
+
+  #passwordScreen .rose-icon { font-size: 2.5rem; margin-bottom: 1rem; }
+
+  #passwordScreen h2 {
+    font-family: 'Playfair Display', serif;
+    color: #f5c6c6;
+    font-size: 1.4rem;
+    margin-bottom: 0.4rem;
+    font-weight: 400;
+  }
+
+  #passwordScreen p {
+    color: rgba(255,200,200,0.5);
+    font-size: 0.82rem;
+    margin-bottom: 1.8rem;
+    font-weight: 300;
+  }
+
+  #passwordInput {
+    width: 100%;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,150,150,0.3);
+    border-radius: 10px;
+    padding: 0.75rem 1rem;
+    color: #fff;
+    font-size: 1.1rem;
+    letter-spacing: 0.3em;
+    text-align: center;
+    outline: none;
+    margin-bottom: 1rem;
+    font-family: 'Lato', sans-serif;
+  }
+
+  #passwordInput::placeholder { color: rgba(255,255,255,0.2); letter-spacing: 0.1em; }
+  #passwordInput:focus { border-color: rgba(255,150,150,0.7); }
+
+  #unlockBtn {
+    width: 100%;
+    background: linear-gradient(135deg, #c0394b, #8b1a2a);
+    border: none;
+    border-radius: 10px;
+    padding: 0.75rem;
+    color: #fff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    font-family: 'Lato', sans-serif;
+    font-weight: 400;
+    transition: opacity 0.2s;
+  }
+
+  #unlockBtn:hover { opacity: 0.85; }
+  #errorMsg { color: #ff8080; font-size: 0.78rem; margin-top: 0.6rem; min-height: 1rem; }
+
+  /* Ready Screen */
+  #readyScreen .box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,180,180,0.2);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+    backdrop-filter: blur(12px);
+  }
+
+  #readyScreen h2 {
+    font-family: 'Playfair Display', serif;
+    color: #f5c6c6;
+    font-size: 1.35rem;
+    font-weight: 400;
+    line-height: 1.6;
+    margin-bottom: 2rem;
+  }
+
+  #readyScreen h2 span { font-style: italic; color: #ffb3b3; }
+
+  #yesBtn {
+    background: transparent;
+    border: 1px solid rgba(255,150,150,0.5);
+    border-radius: 50px;
+    padding: 0.7rem 2.5rem;
+    color: #ffb3b3;
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-family: 'Lato', sans-serif;
+    letter-spacing: 0.1em;
+    transition: all 0.3s;
+  }
+
+  #yesBtn:hover { background: rgba(255,100,100,0.15); border-color: rgba(255,150,150,0.8); color: #fff; }
+
+  /* Letter Screen */
+  #letterScreen { align-items: flex-start; padding: 2rem 1rem 4rem; }
+
+  #letterScreen .letter-wrap {
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Hidden YouTube iframe */
+  #ytPlayer { position: fixed; top: -9999px; left: -9999px; width: 1px; height: 1px; }
+
+  /* Letter */
+  .letter-card {
+    background: rgba(10,0,8,0.65);
+    border: 1px solid rgba(255,180,180,0.15);
+    border-radius: 18px;
+    padding: 2.5rem 2rem;
+    backdrop-filter: blur(14px);
+  }
+
+  .letter-header {
+    font-family: 'Playfair Display', serif;
+    color: #ffb3b3;
+    font-size: 1rem;
+    font-style: italic;
+    margin-bottom: 1.8rem;
+    opacity: 0.7;
+  }
+
+  .letter-body {
+    color: rgba(255,240,240,0.88);
+    font-size: 0.95rem;
+    line-height: 1.95;
+    font-weight: 300;
+    white-space: pre-line;
+  }
+
+  .letter-sign {
+    margin-top: 2rem;
+    font-family: 'Playfair Display', serif;
+    color: #f5c6c6;
+    font-size: 1.1rem;
+    font-style: italic;
+    text-align: right;
+  }
+
+  .hidden { display: none !important; }
+</style>
+
+<div id="app">
+  <canvas id="roseCanvas"></canvas>
+  <div id="bgImage"></div>
+
+  <!-- Hidden YouTube Player -->
+  <div id="ytPlayer"></div>
+
+  <!-- PASSWORD SCREEN -->
+  <div class="screen" id="passwordScreen">
+    <div class="box">
+      <div class="rose-icon">🌹</div>
+      <h2>Protected Letter</h2>
+      <p>Enter password to continue</p>
+      <input type="password" id="passwordInput" placeholder="· · · · · · · ·" maxlength="20" />
+      <button id="unlockBtn">Unlock</button>
+      <div id="errorMsg"></div>
+    </div>
+  </div>
+
+  <!-- READY SCREEN -->
+  <div class="screen hidden" id="readyScreen">
+    <div class="box">
+      <h2>Are you ready to see the<br><span>last message by Shivam?</span></h2>
+      <button id="yesBtn">Yes, I'm ready</button>
+    </div>
+  </div>
+
+  <!-- LETTER SCREEN -->
+  <div class="screen hidden" id="letterScreen">
+    <div class="letter-wrap">
+      <div class="letter-card">
+        <div class="letter-header">A letter for you…</div>
+        <div class="letter-body">Hey… this is my last message for you, my lady.
+
+Jo kuch hua shayad sab kismat me likha tha — hamara milna, hamari fights, hamara pyaar… aur hamara bichhadna bhi. Tum meri life ka best part rahi ho, lekin shayad har story ka ek end hota hai. Hum dono ne bahut lamba safar saath me tay kiya hai, aur main hope karta hoon ki ab tum khush rahogi. Mujhse jitni bhi galti hui ho, please mujhe maaf kar dena. I am really very sorry for everything.
+
+Par sach bolun toh main tumse gussa bhi hoon… bahut gussa. Aur shayad isliye kyunki tumne aaj tak ek bhi promise nibhaaya nahi. Tum kasam tak kha leti thi, par wo sab kabhi sach nahi hua. Mujhe hamesha laga ki tumne meri family ko kabhi respect nahi diya. Tumhe pata tha kaunsi cheeze mujhe hurt karti hain, phir bhi tum wahi sab repeat karti rahi.
+
+Sach bataun toh main thak gaya hoon… tumhe samjhate-samjhate, tumhe protect karte-karte. I am really very tired now. Haan, main overthinker hoon, thoda possessive bhi hoon — par wo sab sirf isliye tha kyunki main tumhe lose nahi karna chahta tha. Mujhe trust issues hue, aur tum hamesha kehti rahi ki mujhe tum par bharosa nahi hai. Shayad tumne kabhi ye samajhne ki koshish hi nahi ki ki mujhe bharosa kyun nahi ho pa raha tha.
+
+Maine kabhi socha bhi nahi tha ki ek din tumhe goodbye bolna padega. Par life kabhi waise nahi hoti jaise hum sochte hain. Main Shivam hoon, aur main dil se chahta hoon ki ek din tum itna acha karo ki tumhara naam sunke mujhe proud feel ho. NEET acha nahi gaya toh koi baat nahi — abhi life me aur bhi exams aur chances aayenge. Bas khud par believe karna.
+
+Mujhe is time tumhe support karna chahiye tha, par kismat kabhi-kabhi bahut ajeeb hoti hai. Phir bhi agar kabhi life me genuinely help chahiye ho, toh zarur bolna. Hum alag ho gaye hain, tum mujhe dushman samjho ya kuch bhi samjho — par main tumhara dushman kabhi nahi ho sakta. Main bas ye hi chahta hoon ki tum jo bhi karo, acha karo.
+
+Aur haan, last me yahi bolunga ki tumhe tumhara dosti mubarak and ache se rehna… may be tum ab enjoy kar rhi hogi mujhe gali deke and apne dosto ko batake enjoy ho raha hoga ki mai usko gali deke aa gyi… lekin mai tumhara kuch nhi kar sakta kyunki mai bhut pehle se hara hua hu jab tum dusro ko mera information bata rhi thi… lekin hatao… mai sch batau agar tumhe isme khushi mil rhi hai yahi karo… shayad ab ham kabhi mil na paye lekin mai tumse bhut pyaar karta tha… mai toot gya ambey… tera ye sab baatein sunke… i think this is the end…
+
+Aur jo karna acha karna… tum bhale mujhe dushman smjh lo lekin mai tumhara acha chahta hu aur ye baat dil se bol raha hu… ha mujhe tumhare harkato pe gussa aata hai… uske liye mai khudko harm karta hu… maine laptop ka maa behen kar diya lekin kya kare hatao… everything is fine… bas tum khush rehna.
+
+Aur ab shayad yahi end hai…
+All the best for your life.
+Goodbye. 🤍</div>
+        <div class="letter-sign">— Shivam</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CORRECT_PASSWORD = "01082007";
+const VIDEO_ID = "kyqJ_FId-_w";
+const START_TIME = 30;
+const IMAGE_URL = "YOUR_IMAGE_URL_HERE";
+
+const passwordInput = document.getElementById('passwordInput');
+const unlockBtn = document.getElementById('unlockBtn');
+const errorMsg = document.getElementById('errorMsg');
+const passwordScreen = document.getElementById('passwordScreen');
+const readyScreen = document.getElementById('readyScreen');
+const letterScreen = document.getElementById('letterScreen');
+const bgImage = document.getElementById('bgImage');
+
+let player;
+let playOnReady = false;
+
+// Load YouTube API asynchronously
+var tag = document.createElement('script');
+tag.src = "https://www.youtube.com/iframe_api";
+var firstScriptTag = document.getElementsByTagName('script')[0];
+firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('ytPlayer', {
+    height: '1',
+    width: '1',
+    videoId: VIDEO_ID,
+    playerVars: {
+      'playsinline': 1,
+      'controls': 0,
+      'start': START_TIME,
+      'loop': 1,
+      'playlist': VIDEO_ID
+    },
+    events: {
+      'onReady': function(event) {
+        if (playOnReady) {
+          event.target.playVideo();
+        }
+      }
+    }
+  });
+}
+
+function checkPassword() {
+  if (passwordInput.value === CORRECT_PASSWORD) {
+    passwordScreen.classList.add('hidden');
+    readyScreen.classList.remove('hidden');
+    startRoses();
+  } else {
+    errorMsg.textContent = "Wrong password. Try again.";
+    passwordInput.value = '';
+    setTimeout(() => { errorMsg.textContent = ''; }, 2000);
+  }
+}
+
+unlockBtn.addEventListener('click', checkPassword);
+passwordInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkPassword(); });
+
+document.getElementById('yesBtn').addEventListener('click', () => {
+  readyScreen.classList.add('hidden');
+  letterScreen.classList.remove('hidden');
+
+  if (IMAGE_URL !== "YOUR_IMAGE_URL_HERE") {
+    bgImage.style.backgroundImage = 'url(' + IMAGE_URL + ')';
+    setTimeout(() => bgImage.classList.add('visible'), 100);
+  }
+
+  if (player && typeof player.playVideo === 'function') {
+    player.playVideo();
+  } else {
+    playOnReady = true;
+  }
+});
+
+// Rose petal animation
+const canvas = document.getElementById('roseCanvas');
+const ctx = canvas.getContext('2d');
+let petals = [];
+let animating = false;
+
+function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+function createPetal() {
+  return {
+    x: Math.random() * canvas.width,
+    y: -20,
+    size: 8 + Math.random() * 14,
+    speed: 0.8 + Math.random() * 1.5,
+    drift: (Math.random() - 0.5) * 1.2,
+    rotation: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.06,
+    opacity: 0.15 + Math.random() * 0.45,
+    color: Math.random() > 0.5 ? '#d44060' : '#b02040'
+  };
+}
+
+function drawPetal(p) {
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rotation);
+  ctx.globalAlpha = p.opacity;
+  ctx.fillStyle = p.color;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, p.size * 0.5, p.size, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function animateRoses() {
+  if (!animating) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (petals.length < 55 && Math.random() < 0.3) petals.push(createPetal());
+  petals.forEach(p => {
+    p.y += p.speed;
+    p.x += p.drift + Math.sin(p.y * 0.02) * 0.5;
+    p.rotation += p.rotSpeed;
+    drawPetal(p);
+  });
+  petals = petals.filter(p => p.y < canvas.height + 30);
+  requestAnimationFrame(animateRoses);
+}
+
+function startRoses() { animating = true; animateRoses(); }
+</script>
